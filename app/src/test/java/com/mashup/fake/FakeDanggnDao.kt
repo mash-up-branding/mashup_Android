@@ -6,6 +6,7 @@ import com.mashup.feature.danggn.data.dto.DanggnMemberRankResponse
 import com.mashup.feature.danggn.data.dto.DanggnPlatformRankResponse
 import com.mashup.feature.danggn.data.dto.DanggnRandomTodayMessageResponse
 import com.mashup.feature.danggn.data.dto.DanggnRankingMultipleRoundCheckResponse
+import com.mashup.feature.danggn.data.dto.DanggnRankingRewardCommentRequest
 import com.mashup.feature.danggn.data.dto.DanggnRankingSingleRoundCheckResponse
 import com.mashup.feature.danggn.data.dto.DanggnScoreRequest
 import com.mashup.feature.danggn.data.dto.DanggnScoreResponse
@@ -102,12 +103,14 @@ class FakeDanggnDao : DanggnDao {
                 listOf(
                     DanggnRankingMultipleRoundCheckResponse.DanggnRankingRound(
                         id = 2,
+                        isRunning = true,
                         number = 2,
                         startDate = "2023-06-17",
                         endDate = "2023-06-20"
                     ),
                     DanggnRankingMultipleRoundCheckResponse.DanggnRankingRound(
                         id = 1,
+                        isRunning = false,
                         number = 1,
                         startDate = "2023-06-18",
                         endDate = "2023-06-18"
@@ -119,6 +122,18 @@ class FakeDanggnDao : DanggnDao {
     }
 
     override suspend fun getDanggnSingleRound(danggnRankingRoundId: Int): Response<DanggnRankingSingleRoundCheckResponse> {
+        return Response(
+            "null",
+            null,
+            null,
+            null
+        )
+    }
+
+    override suspend fun postDanggnRankingRewardComment(
+        danggnRankingRewardId: Int,
+        commentRequest: DanggnRankingRewardCommentRequest
+    ): Response<Boolean> {
         return Response(
             "null",
             null,
