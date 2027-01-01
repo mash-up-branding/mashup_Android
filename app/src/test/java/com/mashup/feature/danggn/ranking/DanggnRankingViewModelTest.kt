@@ -1,6 +1,10 @@
 package com.mashup.feature.danggn.ranking
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import com.mashup.core.data.repository.PopUpRepository
+import com.mashup.core.data.repository.StorageRepository
+import com.mashup.core.network.Response
 import com.mashup.datastore.data.repository.DanggnPreferenceRepository
 import com.mashup.datastore.data.repository.UserPreferenceRepository
 import com.mashup.datastore.model.DanggnPreference
@@ -31,10 +35,15 @@ class DanggnRankingViewModelTest {
 
     private val defaultUserPreferenceRepository = mock<UserPreferenceRepository> {
         on { getUserPreference() } doReturn flowOf(UserPreference.getDefaultInstance())
+        onBlocking { getCurrentGenerationNumber() } doReturn 0
     }
 
     private val defaultDanggnPreferenceRepository = mock<DanggnPreferenceRepository> {
         on { getDanggnPreference() } doReturn flowOf(DanggnPreference.getDefaultInstance())
+    }
+
+    private val emptyPopUpRepository = mock<PopUpRepository> {
+        onBlocking { getPopupKeyList() } doReturn Response("SUCCESS", null, emptyList(), null)
     }
 
     @Test
@@ -42,8 +51,11 @@ class DanggnRankingViewModelTest {
         // given
         rankingViewModel = DanggnRankingViewModel(
             danggnRepository = DanggnRepository(fakeRankingDao),
+            popupRepository = emptyPopUpRepository,
+            storageRepository = mock<StorageRepository>(),
             userPreferenceRepository = defaultUserPreferenceRepository,
-            danggnPreferenceRepository = defaultDanggnPreferenceRepository
+            danggnPreferenceRepository = defaultDanggnPreferenceRepository,
+            savedStateHandle = SavedStateHandle()
         )
 
         coroutineRule.testDispatcher.scheduler.advanceUntilIdle()
@@ -86,8 +98,13 @@ class DanggnRankingViewModelTest {
                 awaitItem().personalRankingList,
                 emptyList<DanggnRankingViewModel.RankingItem>()
             )
+            // 회차 목록과 랭킹이 따로 emit되어 순서가 보장되지 않으므로, 랭킹이 채워질 때까지 기다린다.
+            var state = awaitItem()
+            while (state.personalRankingList.isEmpty()) {
+                state = awaitItem()
+            }
             assertEquals(
-                awaitItem().personalRankingList.filter { it !is DanggnRankingViewModel.RankingItem.EmptyRanking },
+                state.personalRankingList.filter { it !is DanggnRankingViewModel.RankingItem.EmptyRanking },
                 list
             )
             cancelAndIgnoreRemainingEvents()
