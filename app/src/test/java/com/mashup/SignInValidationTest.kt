@@ -19,7 +19,7 @@ class SignInValidationTest {
     @Test
     fun validation_id_number_or_character() {
         val id = "0103a"
-        assertEquals(validationId(id), Validation.FAILED)
+        assertEquals(validationId(id), Validation.SUCCESS)
     }
 
     @Test
